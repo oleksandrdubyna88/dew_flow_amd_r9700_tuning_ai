@@ -2,7 +2,7 @@
 
 The tools that queue prompts run end to end against the scripted ComfyUI stand-in of tests/fixtures/comfy/comfy_server.py (the `server` fixture of conftest.py), which records
 every graph it was sent. The graphs are asserted in their PARSED form: the executor of a graph is a GPU ComfyUI with the image-edit and FILM models, which CI does not have
-(common/generated-code-tests.md: an artefact whose execution limits cannot be enforced here is asserted over its parsed form). What runs for real: the tools' own processes,
+(common/testing.md: an artefact whose execution limits cannot be enforced here is asserted over its parsed form). What runs for real: the tools' own processes,
 the mask and fill pictures they prepare, the sheets they draw, the client's refusal, error and ceiling paths. Every test writes only below pytest's `tmp_path`."""
 import importlib.util
 import json
