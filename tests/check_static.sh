@@ -5,7 +5,6 @@
 #   bash tests/check_static.sh --scan <files>      personal paths (a profile path, a home directory) in any text file
 #   bash tests/check_static.sh --bash <files>      `bash -n` on each file
 #   bash tests/check_static.sh --python <files>    compile each file (syntax only; writes no __pycache__)
-#   bash tests/check_static.sh --vendored [<copy dir> <mount dir>]   tools/lib's leftovers helper equals the mounted one
 #   bash tests/check_static.sh --unfinished <files>   a document that says work is unfinished: the phrases `planned` (a whole word), `E3 will` and `not built yet`
 #   bash tests/check_static.sh --seam [<root>]     only lib/adapter.sh expands $R9700_WSLC, $R9700_POWERSHELL, $R9700_RESTORE_SHELL or runs wslc, powershell.exe, pwsh.exe (prints the files that do)
 #
@@ -14,7 +13,6 @@
 # `home/` the next character of the pattern text is `[`), so this file is scanned like every other: no file is excluded.
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VENDORED_FILES=(owned.mjs git.mjs leftovers-sweep.mjs)
 
 scan_paths() { # <files...>
   local file hits
@@ -99,22 +97,6 @@ check_seam() {
   return 1
 }
 
-check_vendored() { # [<copy dir> <mount dir>]
-  local copy="${1:-$ROOT/tools/lib}" mount="${2:-$ROOT/.agents/conventions/tools/lib}" name status=0
-  if [ ! -f "$mount/owned.mjs" ]; then
-    echo "vendored: the mount is absent ($mount), skipped"
-    return 0
-  fi
-  for name in "${VENDORED_FILES[@]}"; do
-    if [ "$(sha256sum < "$copy/$name" 2>/dev/null)" != "$(sha256sum < "$mount/$name")" ]; then
-      echo "check_static: $name differs from the mounted copy (the pin moved and the copies were not refreshed)"
-      status=1
-    fi
-  done
-  [ "$status" -eq 0 ] && echo "vendored: ${#VENDORED_FILES[@]} files equal the mounted copies"
-  return "$status"
-}
-
 tracked_files() { # NUL-separated paths of the regular files of the repository
   local path
   while IFS= read -r -d '' path; do
@@ -143,7 +125,6 @@ run_all() {
   for file in README.md research/architecture.md research/module_tests.md research/module_config.md; do [ -f "$ROOT/$file" ] && docs+=("$ROOT/$file"); done
   if [ "${#docs[@]}" -eq 0 ]; then echo "check_static: no document to scan for unfinished work" >&2; status=1
   elif check_unfinished "${docs[@]}"; then echo "unfinished: ${#docs[@]} documents say nothing is unfinished"; else status=1; fi
-  check_vendored || status=1
   if check_seam > /dev/null; then echo "seam: only lib/adapter.sh expands the executable variables or runs wslc, powershell.exe, pwsh.exe"; else check_seam >&2; status=1; fi
   return "$status"
 }
@@ -153,8 +134,7 @@ case "${1:-}" in
   --scan) shift; scan_paths "$@" ;;
   --bash) shift; check_bash "$@" ;;
   --python) shift; check_python "$@" ;;
-  --vendored) shift; check_vendored "$@" ;;
   --seam) shift; check_seam "$@" ;;
   --unfinished) shift; check_unfinished "$@" ;;
-  *) echo "check_static: unknown argument $1 (use --scan, --bash, --python, --vendored, --unfinished or --seam)" >&2; exit 2 ;;
+  *) echo "check_static: unknown argument $1 (use --scan, --bash, --python, --unfinished or --seam)" >&2; exit 2 ;;
 esac

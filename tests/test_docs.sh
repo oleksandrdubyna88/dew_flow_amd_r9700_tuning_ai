@@ -166,25 +166,7 @@ t_doc9_every_verb_is_in_the_readme_and_in_the_architecture_verb_table() {
   assert_eq "" "$extra" "every row of the verb table is a verb"
 }
 
-# ---- POST_DEPLOY.md: the shape (the tool of the shared rules, structural mode) and the two things this repository adds
-
-post_deploy_shape() { # [<folder with a POST_DEPLOY.md>]: the shared tool in structural mode, run in that folder (the tool refuses a file outside its working folder)
-  (cd "${1:-$REPO}" && node "$REPO/.agents/conventions/tools/post-deploy-check.mjs" --file POST_DEPLOY.md)
-}
-
-t_doc10_post_deploy_keeps_its_shape_and_the_check_is_alive() {
-  local dir="$R9700_TEST_ROOT/pd" i
-  assert_exit 0 "POST_DEPLOY.md passes the structural check" -- post_deploy_shape
-  mkdir -p "$dir"
-  {
-    sed -n '1,/^|---/p' "$REPO/POST_DEPLOY.md"
-    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13; do printf '| %s | a person loses something | `true` | auto |\n' "$i"; done
-  } > "$dir/POST_DEPLOY.md"
-  assert_exit 1 "a copy with thirteen items is refused" -- post_deploy_shape "$dir"
-  sed -n '1,/^|---/p' "$REPO/POST_DEPLOY.md" > "$dir/POST_DEPLOY.md"
-  for i in 1 2 3; do printf '| %s | a person loses something | `true` | auto |\n' "$i" >> "$dir/POST_DEPLOY.md"; done
-  assert_exit 0 "the same copy with three items passes: the refusal above was the count" -- post_deploy_shape "$dir"
-}
+# ---- POST_DEPLOY.md: the two things this repository asks of it
 
 t_doc11_post_deploy_has_the_night_plan_item_and_names_the_plan_in_its_target_line() {
   assert_exit 0 "an item runs run --check over the operator's plan" -- grep -qE '^\| [0-9]+ \|.*bin/r9700 run --check "\$R9700_PLAN"' "$REPO/POST_DEPLOY.md"

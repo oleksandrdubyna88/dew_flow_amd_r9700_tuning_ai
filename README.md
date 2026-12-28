@@ -205,9 +205,7 @@ CI uses stubs, so every flow that needs the GPU, the real `wslc` and the real im
 and a record that was not run says NOT RUN in its title and keeps its observed sections empty. `research/ACCEPTANCE_series_2026-11-02.md` was run on 2026-11-02; `research/ACCEPTANCE_moe_tune_2026-11-02.md`, `research/ACCEPTANCE_linear_bench_2026-11-03.md`,
 `research/ACCEPTANCE_prefixtest_2026-11-03.md` and `research/ACCEPTANCE_run_2026-11-03.md` were run on 2026-11-03, so all five are filled in, each with its observed-against-predicted table (where the run differed from the prediction, the record says so). `POST_DEPLOY.md` is the short list to run on the PC after every install or update.
 
-## The family
+## The repository
 
-This repository is public and a consumer of the shared rules of `dew_flow_conventions`: they are mounted at `.agents/conventions` (the `release` branch; fresh clone: `git submodule update --init .agents/conventions` and
-`npm ci --ignore-scripts --prefix .agents/conventions`), and the consumers table in that repository's README lists this repository (test-leftovers token `r9700`). Both facts were read on 2026-11-03: the row at the pinned release of the rules, and the visibility
-with `gh repo view <owner>/dew_flow_amd_r9700_tuning_ai --json visibility` (PUBLIC). Machine specifics are never committed: they live in the untracked `machine.env` made from `machine.env.example`, and `bash tests/check_static.sh` fails when a tracked file holds a personal path.
-CI (`.github/workflows/tests.yml`) runs the tests, the static checks, the leftovers guard, the plan check and the shape check of `POST_DEPLOY.md`.
+This repository is public (read on 2026-11-03 with `gh repo view <owner>/dew_flow_amd_r9700_tuning_ai --json visibility`). Tasks are tracked as GitHub issues of this repository. Machine specifics are never committed: they live in the untracked `machine.env` made from `machine.env.example`, and `bash tests/check_static.sh` fails when a tracked file holds a personal path.
+CI (`.github/workflows/tests.yml`) runs the tests and the static checks.
