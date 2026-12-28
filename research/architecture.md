@@ -376,8 +376,7 @@ flowchart LR
 
 ## Across repositories
 
-- **The shared rules.** `.agents/conventions` is the `dew_flow_conventions` repository, mounted as a submodule that follows its `release` branch; the rules, the leftovers guard, the plan check and the post-deploy check come from it, and CI runs them (`.github/workflows/tests.yml`). This repository is a row of that repository's consumers table (token `r9700`; read at the pinned release on 2026-11-03).
-  `tools/lib/` holds three helper files that must equal the mounted ones (`tests/check_static.sh --vendored`).
+- **The test helpers.** `tools/lib/` holds the leftovers helper of the test runner; it is this repository's own code (first copied from `dew_flow_conventions`, which this repository no longer mounts or reads).
 - **The results and the old scripts.** `dew_flow_benchmark · research/vllm-r9700-speed-options/` holds the scripts and the nights this toolkit was made from, and `dew_flow_benchmark · research/RESULTS_vllm_029_r9700_speed_options.md` the measurements. They are cited by path, never linked, and the data a test needs
   is copied byte for byte into `tests/fixtures/` with the commit it was read at (`c466652`). `research/INPUTS_homes.md` says where every old script went.
 - **Public.** The repository is public: no personal path, account name, token or machine name in a tracked file (`tests/check_static.sh`); the machine's values live in the untracked `machine.env`.

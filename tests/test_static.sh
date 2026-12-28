@@ -20,7 +20,6 @@ t_the_tracked_tree_is_clean() {
   assert_contains "$OUT" "bash:" "it ran the bash check"
   assert_contains "$OUT" "python:" "it ran the python check"
   assert_contains "$OUT" "personal paths:" "it ran the personal-path check"
-  assert_contains "$OUT" "vendored:" "it ran the vendored-copy check"
   assert_contains "$OUT" "unfinished:" "it ran the unfinished-work check over the documents"
 }
 
@@ -87,19 +86,6 @@ t_a_syntax_error_is_caught() {
 t_machine_env_cannot_be_committed_by_accident() {
   assert_exit 0 "git check-ignore -q machine.env" -- git -C "$REPO" check-ignore -q machine.env
   assert_exit 0 ".venv is ignored too" -- git -C "$REPO" check-ignore -q .venv/x
-}
-
-t_the_vendored_leftovers_helper_equals_the_mounted_one() {
-  assert_exit 0 "the copies equal the mounted files" -- bash "$CHECK" --vendored
-  local copy="$R9700_TEST_ROOT/copy" mount="$HERE/../.agents/conventions/tools/lib" name
-  mkdir -p "$copy"
-  for name in owned.mjs git.mjs leftovers-sweep.mjs; do cp "$REPO/tools/lib/$name" "$copy/$name"; done
-  assert_exit 0 "an identical copy passes" -- bash "$CHECK" --vendored "$copy" "$mount"
-  printf '// changed\n' >> "$copy/git.mjs"
-  assert_exit 1 "a changed copy fails" -- bash "$CHECK" --vendored "$copy" "$mount"
-  assert_contains "$OUT$ERR" "git.mjs" "names the file"
-  assert_exit 0 "an absent mount is skipped, said once" -- bash "$CHECK" --vendored "$copy" "$R9700_TEST_ROOT/no-mount"
-  assert_contains "$OUT" "skipped" "says it skipped"
 }
 
 # ---- the adapter seam (E1.S2 decision 11, scenario A6): expansions of the three variables, and the executables used as commands

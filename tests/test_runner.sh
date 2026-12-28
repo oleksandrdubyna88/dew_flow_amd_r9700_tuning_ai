@@ -318,4 +318,16 @@ t_a_bad_headroom_is_refused_and_a_normal_file_runs_under_the_cap() {
   if [[ "$(grep -o 'limit:[0-9]*' "$dir/ok.out")" =~ ^limit:[0-9]+$ ]]; then assert_eq ok ok "and its ulimit -u is a number (the cap)"; else assert_eq "limit:<number>" "$(grep -o 'limit:[a-z0-9]*' "$dir/ok.out")" "the file's ulimit -u"; fi
 }
 
+# the priority preload: a local run is lowered to nice 19, and a child inherits it; a CI run is left as it was
+t_the_runner_lowers_its_priority_outside_ci_only() {
+  local dir="$R9700_TEST_ROOT/priority" before
+  mkdir -p "$dir/tests"
+  printf 'echo "nice:$(nice)"\n' > "$dir/tests/test_nice.sh"
+  before="$(nice)"
+  env -u CI R9700_RUNNER_TESTS_DIR="$dir/tests" node "$REPO/tests/run.mjs" "$dir/tests/test_nice.sh" > "$dir/local.out" 2>&1
+  assert_contains "$(cat "$dir/local.out")" "nice:19" "a local run is at nice 19"
+  CI=true R9700_RUNNER_TESTS_DIR="$dir/tests" node "$REPO/tests/run.mjs" "$dir/tests/test_nice.sh" > "$dir/ci.out" 2>&1
+  assert_contains "$(cat "$dir/ci.out")" "nice:$before" "a CI run keeps the priority it was started with"
+}
+
 run_all_tests
